@@ -1,6 +1,6 @@
 # Lightweight LiDAR-Based Human-Aware Robot Navigation with Time-Aligned MPPI
 
-**ICISN 2027** · [Project page](https://phuwcc.github.io/LiDAR-SocialNav-MPPI/) · [Paper](docs/static/paper.pdf) · [Video](https://youtu.be/fcndZvmG5YQ)
+[Project page](https://phuwcc.github.io/LiDAR-SocialNav-MPPI/) · [Code](https://github.com/TranThang27/MPPI_SocialNavigation) · [Paper](docs/static/paper.pdf) · [Video](https://youtu.be/fcndZvmG5YQ)
 
 Phuc Dinh Van\*, Tong Nguyen Van\*, Sang Tran Ngoc, Duc Manh Do, Thang Tran Viet†, Ngoc Minh Do†
 University of Engineering and Technology, Vietnam National University, Hanoi
@@ -60,8 +60,8 @@ docs/                           project page (GitHub Pages)
 Ubuntu 22.04, ROS 2 Humble, Gazebo Classic 11.
 
 ```bash
-git clone https://github.com/phuwcc/LiDAR-SocialNav-MPPI.git
-cd LiDAR-SocialNav-MPPI
+git clone https://github.com/TranThang27/MPPI_SocialNavigation.git
+cd MPPI_SocialNavigation
 sudo apt install ros-humble-navigation2 ros-humble-gazebo-ros-pkgs ros-humble-slam-toolbox
 python3 scripts/prepare_deps.py     # fetches missing dependencies into .deps/ (no sudo)
 bash scripts/build.bash
@@ -146,11 +146,11 @@ bash scripts/real/run.bash map:=room2
 ## Citation
 
 ```bibtex
-@inproceedings{van2027lightweight,
+@misc{van2026lightweight,
   title     = {Lightweight LiDAR-Based Human-Aware Robot Navigation with Time-Aligned MPPI},
   author    = {Van, Phuc Dinh and Van, Tong Nguyen and Ngoc, Sang Tran and Do, Duc Manh and Viet, Thang Tran and Do, Ngoc Minh},
-  booktitle = {International Conference on Intelligent Systems and Networks (ICISN)},
-  year      = {2027}
+  howpublished = {\url{https://github.com/TranThang27/MPPI_SocialNavigation}},
+  year      = {2026}
 }
 ```
 
