@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Lightweight LiDAR-Based Human-Aware Robot Navigation with Time-Aligned MPPI</title>
+    <meta name="description"
+        content="A lightweight social navigation system that runs fully onboard a TurtleBot 4 and relies only on a 2D LiDAR, with time-aligned social critics for MPPI.">
+    <meta property="og:title" content="Lightweight LiDAR-Based Human-Aware Robot Navigation with Time-Aligned MPPI" />
+    <meta property="og:image" content="images/overview.png" />
+    <script>
+        window.MathJax = { tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] } };
+    </script>
+    <script async src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+    <style>
+        body {
+            font-family: "HelveticaNeue-Light", "Helvetica Neue Light", "Helvetica Neue", Helvetica, Arial, "Lucida Grande", sans-serif;
+            font-weight: 300;
+            font-size: 18px;
+            line-height: 1.45;
+            color: #222;
+            background: #fff;
+            margin: 0 auto;
+            max-width: 1100px;
+            padding: 0 16px;
+        }
+
+        h1 {
+            font-weight: 300;
+            font-size: 42px;
+            text-align: center;
+            margin: 32px 0 24px;
+            line-height: 1.2;
+        }
+
+        h2 {
+            font-weight: 300;
+            font-size: 30px;
+            text-align: center;
+            margin: 10px 0 18px;
+        }
+
+        a:link,
+        a:visited {
+            color: #1367a7;
+            text-decoration: none;
+        }
+
+        a:hover {
+            color: #208799;
+        }
+
+        hr {
+            border: 0;
+            height: 1.5px;
+            margin: 30px 0;
+            background-image: linear-gradient(to right, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0));
+        }
+
+        .authors,
+        .affil,
+        .venue {
+            text-align: center;
+        }
+
+        .authors {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 6px 34px;
+            font-size: 20px;
+        }
+
+        .affil {
+            font-size: 18px;
+            margin-top: 14px;
+        }
+
+        .venue {
+            font-size: 20px;
+            margin-top: 8px;
+        }
+
+        .note {
+            text-align: center;
+            font-size: 15px;
+            color: #555;
+            margin-top: 6px;
+        }
+
+        .links {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 14px 48px;
+            margin-top: 24px;
+            font-size: 22px;
+        }
+
+        .links a {
+            text-align: center;
+        }
+
+        .links svg {
+            display: block;
+            margin: 0 auto 6px;
+            width: 40px;
+            height: 40px;
+            fill: currentColor;
+        }
+
+        .abstract {
+            text-align: justify;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .video {
+            position: relative;
+            max-width: 860px;
+            margin: 0 auto;
+            aspect-ratio: 16 / 9;
+        }
+
+        .video iframe {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            border: 0;
+            border-radius: 10px;
+        }
+
+        figure {
+            margin: 0 auto 26px;
+            text-align: center;
+        }
+
+        figure img {
+            max-width: 100%;
+            height: auto;
+            border: 1px solid #eee;
+            border-radius: 10px;
+        }
+
+        figcaption {
+            font-style: italic;
+            font-size: 16px;
+            margin: 8px auto 0;
+            max-width: 900px;
+        }
+
+        .row {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            align-items: flex-start;
+            flex-wrap: wrap;
+        }
+
+        .row img {
+            max-height: 420px;
+        }
+
+        .paper {
+            display: flex;
+            gap: 40px;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .layered-paper-big {
+            box-shadow:
+                0 0 1px 1px rgba(0, 0, 0, 0.35),
+                5px 5px 0 0 #fff, 5px 5px 1px 1px rgba(0, 0, 0, 0.35),
+                10px 10px 0 0 #fff, 10px 10px 1px 1px rgba(0, 0, 0, 0.35),
+                15px 15px 0 0 #fff, 15px 15px 1px 1px rgba(0, 0, 0, 0.35),
+                20px 20px 0 0 #fff, 20px 20px 1px 1px rgba(0, 0, 0, 0.35),
+                25px 25px 0 0 #fff, 25px 25px 1px 1px rgba(0, 0, 0, 0.35);
+            margin: 0 45px 25px 10px;
+            width: 200px;
+            height: auto;
+        }
+
+        .paper-text {
+            max-width: 560px;
+        }
+
+        .text {
+            max-width: 900px;
+            margin: 0 auto 18px;
+            text-align: justify;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+            margin: 0 auto 10px;
+            max-width: 960px;
+        }
+
+        table.res {
+            border-collapse: collapse;
+            width: 100%;
+            font-size: 16px;
+        }
+
+        table.res th,
+        table.res td {
+            padding: 5px 10px;
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        table.res thead th {
+            border-top: 2px solid #333;
+            border-bottom: 1px solid #333;
+            font-weight: 500;
+        }
+
+        table.res tbody tr:last-child td {
+            border-bottom: 2px solid #333;
+        }
+
+        table.res td:first-child {
+            text-align: left;
+        }
+
+        table.res tr.ours td {
+            background: #eef5fb;
+        }
+
+        b,
+        strong {
+            font-weight: 600;
+        }
+
+        pre {
+            font-family: Consolas, "Courier New", monospace;
+            background: #f1f1f1;
+            color: #0b5560;
+            padding: 16px;
+            border-radius: 10px;
+            overflow-x: auto;
+            font-size: 15px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        code {
+            font-family: Consolas, "Courier New", monospace;
+            color: darkcyan;
+            background-color: #f1f1f1;
+            padding: 2px;
+            font-size: 95%;
+        }
+
+        .ack {
+            text-align: center;
+            font-size: 16px;
+            margin-bottom: 40px;
+        }
+
+        @media (max-width: 640px) {
+            body {
+                font-size: 16px;
+            }
+
+            h1 {
+                font-size: 28px;
+            }
+
+            h2 {
+                font-size: 24px;
+            }
+
+            .authors {
+                font-size: 17px;
+                gap: 4px 18px;
+            }
+
+            .layered-paper-big {
+                margin-right: 30px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Lightweight LiDAR-Based Human-Aware Robot Navigation<br>with Time-Aligned MPPI</h1>
+
+    <div class="authors">
+        <span>Phuc Dinh Van<sup>*</sup></span>
+        <span>Tong Nguyen Van<sup>*</sup></span>
+        <span>Sang Tran Ngoc</span>
+        <span>Duc Manh Do</span>
+        <span>Thang Tran Viet<sup>&dagger;</sup></span>
+        <span>Ngoc Minh Do<sup>&dagger;</sup></span>
+    </div>
+    <div class="affil">University of Engineering and Technology, Vietnam National University, Hanoi, Vietnam</div>
+    <div class="venue">ICISN 2027</div>
+    <div class="note"><sup>*</sup>Equal contribution &nbsp;&nbsp; <sup>&dagger;</sup>Corresponding authors</div>
+
+    <div class="links">
+        <a href="static/paper.pdf">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm4 18H6V4h7v5h5v11zM8 12h8v2H8v-2zm0 4h8v2H8v-2z" />
+            </svg>[Paper]</a>
+        <a href="https://github.com/phuwcc/LiDAR-SocialNav-MPPI">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.58.23 2.75.11 3.04.74.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z" />
+            </svg>[Code]</a>
+        <a href="https://youtu.be/fcndZvmG5YQ">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8zM9.6 15.6V8.4L15.8 12l-6.2 3.6z" />
+            </svg>[Video]</a>
+    </div>
+
+    <hr>
+
+    <div class="video">
+        <iframe src="https://www.youtube.com/embed/fcndZvmG5YQ" title="Project video"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"></iframe>
+    </div>
+
+    <hr>
+
+    <h2>Abstract</h2>
+    <p class="abstract">
+        Navigating safely among moving humans on low-cost mobile robots requires predictive anticipation under strict
+        onboard computing limits. Learning-based planners model rich social behaviors, but their computational demands
+        exceed the budget of low-power onboard hardware. In contrast, lightweight geometric methods run efficiently on
+        CPUs, yet by relying on time-agnostic costmaps or generic obstacle models, they react late to moving humans.
+        Moreover, many systems depend on external infrastructure, such as motion capture or additional cameras, to track
+        people. This paper presents a lightweight social navigation system that runs fully onboard and relies only on
+        the 2D LiDAR found on most mobile robots. A geometric leg tracker estimates people's positions and velocities,
+        and a Model Predictive Path Integral (MPPI) controller evaluates social critics at each person's predicted
+        position at the same time step as the robot. Despite its low computational cost, the system achieves the highest
+        overall safe success rate in simulation (92%) against four baselines and runs in real time on a TurtleBot&nbsp;4.
+    </p>
+
+    <hr>
+
+    <h2>Paper</h2>
+    <div class="paper">
+        <a href="static/paper.pdf"><img class="layered-paper-big" src="images/thumb.png" alt="First page of the paper"></a>
+        <div class="paper-text">
+            P. D. Van, T. N. Van, S. T. Ngoc, D. M. Do, T. T. Viet, N. M. Do<br>
+            <b>Lightweight LiDAR-Based Human-Aware Robot Navigation with Time-Aligned MPPI</b><br>
+            ICISN 2027<br>
+            <a href="static/paper.pdf">[pdf]</a> &nbsp; <a href="#citation">[bibtex]</a>
+        </div>
+    </div>
+
+    <hr>
+
+    <h2>Overview</h2>
+    <figure>
+        <a href="images/overview.png"><img src="images/overview.png" alt="System overview"></a>
+        <figcaption>Overview of the proposed system. Legs are detected in the 2D LiDAR scan with geometric rules,
+            tracked with a constant-velocity Kalman filter and predicted as
+            $\hat{\mathbf{p}}_j(\tau)=\mathbf{p}_j+\mathbf{v}_j\tau$. The global planner uses a social layer for early
+            avoidance, and the MPPI controller evaluates the social critics at each person's predicted position at the
+            same time step as the robot.</figcaption>
+    </figure>
+    <p class="text">
+        <b>Key idea.</b> For moving people, the <i>timing</i> of social costs matters more than their shape. MPPI already
+        simulates many future trajectories step by step, so each rollout is compared with each predicted person at the
+        same time $\tau_t$. A rollout that crosses a person's path after the person has passed receives little cost,
+        while one that reaches the same place at the same time is strongly penalized. Two critics are added to the
+        Nav2 MPPI controller:
+    </p>
+    <p class="text">
+        <b>DynamicHuman critic</b> &ndash; a comfort term with an asymmetric Gaussian aligned with the walking
+        direction, plus a short-horizon ($\tau_t \le 3.5$ s) collision hinge that is not discounted, so a predicted
+        contact is always expensive.<br>
+        <b>SocialSpeed critic</b> &ndash; limits only the velocity component towards a nearby person:
+        DynamicHuman decides <i>where</i> the robot may be, SocialSpeed <i>how fast</i> it may approach.
+    </p>
+
+    <hr>
+
+    <h2>Experiments Results</h2>
+    <figure>
+        <a href="images/levels_gazebo.png"><img src="images/levels_gazebo.png" alt="Simulation levels"></a>
+        <figcaption>Simulation levels L1&ndash;L5 in Gazebo, grouped as easy (L1), medium (L2&ndash;L3) and hard
+            (L4&ndash;L5). Humans follow the Social Force Model and do not yield to the robot. Each method was run 20
+            times per level (100 runs per method).</figcaption>
+    </figure>
+
+    <p class="text" style="text-align:center"><b>Comparison with baselines</b> (all 100 runs; mean over successful runs)</p>
+    <div class="table-wrap">
+        <table class="res">
+            <thead>
+                <tr>
+                    <th>Method</th>
+                    <th>SR (%) &uarr;</th>
+                    <th>SSR (%) &uarr;</th>
+                    <th>N<sub>c</sub> &darr;</th>
+                    <th>PSI (%) &darr;</th>
+                    <th>T<sub>g</sub> (s) &darr;</th>
+                    <th>Runtime (ms) &darr;</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td>MPPI<sub>GSC</sub></td><td>97</td><td>40</td><td>131</td><td>22.7</td><td><b>24.0</b></td><td>15.40</td></tr>
+                <tr><td>SFM-MPPI</td><td>81</td><td>42</td><td>87</td><td>23.3</td><td>56.9</td><td>15.85</td></tr>
+                <tr><td>ORCA</td><td>92</td><td>81</td><td>13</td><td>21.7</td><td>27.6</td><td><b>0.03</b></td></tr>
+                <tr><td>MP-TEB</td><td><b>100</b></td><td>75</td><td>29</td><td>16.3</td><td>30.4</td><td>53.67</td></tr>
+                <tr class="ours"><td><b>Ours</b></td><td><b>100</b></td><td><b>92</b></td><td><b>9</b></td><td><b>10.0</b></td><td>36.9</td><td>16.65</td></tr>
+            </tbody>
+        </table>
+    </div>
+    <p class="text">
+        Our system achieves the highest safe success rate (92%) with the fewest collisions and the lowest personal
+        space intrusion. MPPI<sub>GSC</sub> shares our controller but places the social cost at the person's current
+        position, so it reacts too late; the gain comes from evaluating costs at the predicted position. The social
+        critics add only about 1 ms per cycle to the same MPPI. The robot is slower because it waits for people to pass
+        instead of cutting in front of them.
+    </p>
+
+    <p class="text" style="text-align:center"><b>Ablation</b> (L2&ndash;L5, 80 runs per configuration)</p>
+    <div class="table-wrap">
+        <table class="res">
+            <thead>
+                <tr>
+                    <th>Configuration</th>
+                    <th>SR (%) &uarr;</th>
+                    <th>SSR (%) &uarr;</th>
+                    <th>N<sub>c</sub> &darr;</th>
+                    <th>PSI (%) &darr;</th>
+                    <th>d<sub>onset</sub> (m)</th>
+                    <th>v<sub>near</sub> (m/s) &darr;</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr class="ours"><td><b>Full system</b></td><td><b>100</b></td><td>90</td><td>9</td><td>12.4</td><td>3.55</td><td>0.27</td></tr>
+                <tr><td>&minus; DynamicHuman</td><td><b>100</b></td><td>38.8</td><td>69</td><td>19.3</td><td>3.87</td><td>0.30</td></tr>
+                <tr><td>&minus; SocialSpeed</td><td>95</td><td><b>93.8</b></td><td><b>1</b></td><td>10.6</td><td>3.72</td><td>0.31</td></tr>
+                <tr><td>&minus; Global layer</td><td><b>100</b></td><td>90</td><td>8</td><td>12.5</td><td>2.39</td><td><b>0.26</b></td></tr>
+                <tr><td>+ Local layer</td><td>87.5</td><td>86.3</td><td>2</td><td><b>10.3</b></td><td>3.75</td><td>0.29</td></tr>
+            </tbody>
+        </table>
+    </div>
+    <p class="text">
+        DynamicHuman provides safety, SocialSpeed a slower approach, the global layer early avoidance, and the local
+        costmap is best kept for static obstacles.
+    </p>
+
+    <h2 style="margin-top:34px">Real-World Validation</h2>
+    <div class="row">
+        <figure style="margin:0">
+            <a href="images/qualitative_grid.png"><img src="images/qualitative_grid.png" alt="Real robot snapshots"></a>
+        </figure>
+        <figure style="margin:0">
+            <a href="images/real_robot_stacked_en.png"><img src="images/real_robot_stacked_en.png" alt="RViz view of the corridor scene"></a>
+        </figure>
+    </div>
+    <figure>
+        <figcaption>Real-robot experiments on a TurtleBot&nbsp;4: (a)&ndash;(d) snapshots over time (left); tracked people
+            and predicted cost regions in RViz for a corridor scene (right). The full system runs onboard the Raspberry
+            Pi&nbsp;4 at 82 ms per control cycle (average CPU load 70%), and the robot reached the goal without collision
+            in all runs at 0.2 m/s.</figcaption>
+    </figure>
+
+    <hr>
+
+    <h2>Code</h2>
+    <p class="text" style="text-align:center">
+        ROS&nbsp;2 Humble + Nav2 implementation (leg tracker, social layer, MPPI critics, Gazebo levels and baselines):<br>
+        <a href="https://github.com/phuwcc/LiDAR-SocialNav-MPPI">[GitHub]</a>
+    </p>
+
+    <hr>
+
+    <h2 id="citation">Citation</h2>
+    <pre>@inproceedings{van2027lightweight,
+  title     = {Lightweight LiDAR-Based Human-Aware Robot Navigation with Time-Aligned MPPI},
+  author    = {Van, Phuc Dinh and Van, Tong Nguyen and Ngoc, Sang Tran and Do, Duc Manh and Viet, Thang Tran and Do, Ngoc Minh},
+  booktitle = {International Conference on Intelligent Systems and Networks (ICISN)},
+  year      = {2027}
+}</pre>
+
+    <hr>
+
+    <div class="ack">
+        This webpage template was borrowed from <a href="https://akanazawa.github.io/cmr/">CMR</a>.
+    </div>
+</body>
+
+</html>
