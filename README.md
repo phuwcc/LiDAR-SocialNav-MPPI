@@ -2,9 +2,9 @@
 
 [Project page](https://phuwcc.github.io/LiDAR-SocialNav-MPPI/) · [Paper](docs/static/paper.pdf) · [Video](https://youtu.be/fcndZvmG5YQ)
 
-Phuc Dinh Van\*, Tong Nguyen Van\*, Sang Tran Ngoc, Duc Manh Do, Thang Tran Viet†, Ngoc Minh Do†
+Phuc Dinh Van†, Tong Nguyen Van†, Sang Tran Ngoc, Duc Manh Do, Thang Tran Viet\*, Ngoc Minh Do\*
 University of Engineering and Technology, Vietnam National University, Hanoi
-<sub>\* Equal contribution · † Corresponding authors</sub>
+<sub>† Equal contribution · \* Corresponding authors</sub>
 
 ![System overview](docs/images/overview.png)
 
